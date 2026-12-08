@@ -179,7 +179,17 @@ app owner still pays the provider separately and sets grant prices to cover that
 ### Run the token wallet example
 
 The fixture example uses a disposable local PostgreSQL database and makes no provider
-calls. From the repository root, build the package and point it at that database:
+calls. With PostgreSQL running locally, create the demo database:
+
+```sh
+createdb -h localhost -U YOUR_POSTGRES_ROLE ncm_demo
+```
+
+Replace `YOUR_POSTGRES_ROLE` with a local role that can create databases. Use that same
+role in the connection URL below, supplying credentials through your local PostgreSQL
+configuration if needed. Never point this example at a production database.
+
+From the repository root, build the package and point it at the demo database:
 
 ```sh
 npm ci
@@ -189,16 +199,18 @@ npm run build
 On macOS or Linux:
 
 ```sh
-NCM_DEMO_DATABASE_URL=postgres://localhost/ncm_demo node examples/token-wallet.mjs
+NCM_DEMO_DATABASE_URL=postgres://YOUR_POSTGRES_ROLE@localhost/ncm_demo node examples/token-wallet.mjs
 ```
 
 On PowerShell:
 
 ```powershell
-$env:NCM_DEMO_DATABASE_URL = 'postgres://localhost/ncm_demo'
+$env:NCM_DEMO_DATABASE_URL = 'postgres://YOUR_POSTGRES_ROLE@localhost/ncm_demo'
 node examples/token-wallet.mjs
 ```
 
 The script creates the schema, grants fixture credits, settles fixture token usage,
 and retries the same request ID to show that the retry is not charged twice. Use a
 disposable database; the example leaves its demo ledger rows in place.
+
+Token wallet example contributed by [@jwalith4418-Mj](https://github.com/jwalith4418-Mj) in [PR #4](https://github.com/nuratix/ncm/pull/4).
