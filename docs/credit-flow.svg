@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img" aria-labelledby="title description">
+  <title id="title">How NCM charges for a model request</title>
+  <desc id="description">Reserve credits before calling the model. Read trusted usage or the reported provider cost. Add a configured markup and settle the final charge in the user's wallet. A ten-cent request with ten percent markup costs eleven cents.</desc>
+  <rect width="640" height="480" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="30" y="40" fill="#1755c4" font-size="18" font-weight="700" letter-spacing="2">NCM / REQUEST FLOW</text>
+    <path d="M53 111v204" fill="none" stroke="#b4c9eb" stroke-width="2"/>
+    <g fill="#f3f7fe" stroke="#d7e2f4">
+      <rect x="96" y="68" width="514" height="76" rx="12"/>
+      <rect x="96" y="164" width="514" height="76" rx="12"/>
+      <rect x="96" y="260" width="514" height="76" rx="12" fill="#eaf2ff" stroke="#9ab9f0"/>
+    </g>
+    <g fill="#fff" stroke="#9ab9f0" stroke-width="2">
+      <circle cx="53" cy="106" r="20"/><circle cx="53" cy="202" r="20"/><circle cx="53" cy="298" r="20"/>
+    </g>
+    <g fill="#1755c4" font-size="18" font-weight="700" text-anchor="middle">
+      <text x="53" y="112">1</text><text x="53" y="208">2</text><text x="53" y="304">3</text>
+    </g>
+    <g fill="#152748" font-size="25" font-weight="700">
+      <text x="120" y="100">Reserve credits</text>
+      <text x="120" y="196">Measure model usage</text>
+      <text x="120" y="292">Settle the final charge</text>
+    </g>
+    <g fill="#435778" font-size="20">
+      <text x="120" y="127">Before your app calls the model</text>
+      <text x="120" y="223">Use trusted token counts or reported cost</text>
+      <text x="120" y="319">Apply your markup and debit the wallet</text>
+    </g>
+    <path d="M30 368h580" stroke="#d7e2f4"/>
+    <text x="30" y="400" font-size="17" font-weight="700" fill="#435778" letter-spacing="1">EXAMPLE / USD-BACKED WALLET</text>
+    <text x="30" y="444" font-size="33" font-weight="700" fill="#1755c4">$0.10 cost + 10% markup = $0.11</text>
+  </g>
+</svg>

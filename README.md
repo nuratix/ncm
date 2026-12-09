@@ -1,8 +1,26 @@
 # NCM · Nuratix Credit Manager
 
-Server-only TypeScript/Node.js billing for an existing AI app. Postgres holds the wallet and transaction history. A dependency-free Rust compiler checks your rate rules and emits deterministic JSON at build time. npm consumers do **not** install Rust, Next.js, or a native runtime.
+**Open-source AI credit management for Node.js and PostgreSQL.** NCM calculates
+what each model request costs, applies your markup, and deducts the charge from
+a user's prepaid balance without making you switch AI providers.
 
-NCM meters usage and manages prepaid USD or token-based credits; it does not replace your AI SDK, sign-in, or checkout. It is open-source (MIT). The provider integrations are tested against fixtures, not verified with live credentials. No real money has moved.
+- **Price each request.** Use the cost reported by a supported gateway or
+  calculate it from actual token usage and your configured model rates.
+- **Set your markup.** If the model call costs $0.10 and you set a 10% markup,
+  the user's prepaid USD balance is charged $0.11.
+- **Use your own credits.** Instead of dollars, a separate token-based wallet
+  can charge different credit weights for input and output tokens.
+- **Make retries safe.** Reserve balance before a model call, settle after
+  usage is known, and reuse the same request ID for retries to avoid charging twice.
+
+NCM runs on your server and stores wallet balances and transactions in PostgreSQL.
+It works with your existing AI SDK and does not replace sign-in, checkout, or
+subscriptions. The optional Rust policy compiler checks your rate rules at build
+time; npm consumers do not need a native runtime. Provider integrations have been
+tested with fixtures, not live credentials. Verify your provider and payment flow
+before using real money.
+
+![NCM credit flow: reserve balance, call your AI provider, and settle the charge](docs/credit-flow.svg)
 
 ## License and contributions
 
@@ -14,10 +32,24 @@ Want to help? Read the [contributing guide](CONTRIBUTING.md), pick a
 [good first issue](https://github.com/nuratix/ncm/labels/good%20first%20issue), or
 ask a question in [Discussions](https://github.com/nuratix/ncm/discussions).
 
-## Build and install from source
+## Install from npm
 
-This release is on GitHub. Until it is published to the npm registry as `@nuratix/ncm`,
-build a local tarball and install it into your server app:
+In your server app:
+
+```sh
+npm install @nuratix/ncm@0.3.0 pg
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f node_modules/@nuratix/ncm/schema.sql
+```
+
+Use Node.js 22+ with ESM and a server-side Postgres connection. If upgrading from
+`@nuratix/ai-credits`, update your imports and rerun the schema with a migration role.
+The migration adds token wallets without replacing existing USD balances. Legacy
+OpenRouter settlement functions remain available; pending metered requests still use
+their original pricing policy.
+
+### Build from source (optional)
+
+To test changes to NCM itself, build and pack a checkout:
 
 ```sh
 git clone https://github.com/nuratix/ncm.git
@@ -27,18 +59,8 @@ npm ci
 npm pack
 ```
 
-From your server app directory, use the path to the tarball you just built:
-
-```sh
-npm install /path/to/ncm/nuratix-ncm-0.3.0.tgz pg
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f node_modules/@nuratix/ncm/schema.sql
-```
-
-Use Node.js 22+ with ESM and a server-side Postgres connection. If upgrading from
-`@nuratix/ai-credits`, update your imports and rerun the schema with a migration role.
-The migration adds token wallets without replacing existing USD balances. Legacy
-OpenRouter settlement functions remain available; pending metered requests still use
-their original pricing policy.
+Install the resulting tarball in your server app instead of the registry package,
+then apply the schema using the command above.
 
 ## Compile your server's pricing policy
 
@@ -122,7 +144,7 @@ cargo test --locked --manifest-path compiler/Cargo.toml
 npm pack --dry-run
 ```
 
-Use a disposable Postgres database for the tests. This package has not been published to npm.
+Use a disposable Postgres database for the tests.
 
 ## Token-based credit wallets
 
