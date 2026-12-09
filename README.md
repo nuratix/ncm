@@ -1,5 +1,7 @@
 # NCM · Nuratix Credit Manager
 
+[Project website](https://www.nuratix.com/ncm/)
+
 **Open-source AI credit management for Node.js and PostgreSQL.** NCM calculates
 what each model request costs, applies your markup, and deducts the charge from
 a user's prepaid balance without making you switch AI providers.
@@ -236,3 +238,7 @@ and retries the same request ID to show that the retry is not charged twice. Use
 disposable database; the example leaves its demo ledger rows in place.
 
 Token wallet example contributed by [@jwalith4418-Mj](https://github.com/jwalith4418-Mj) in [PR #4](https://github.com/nuratix/ncm/pull/4).
+
+## Contributors
+
+Thanks to everyone who has helped build NCM. See the [GitHub contributors](https://github.com/nuratix/ncm/graphs/contributors).
