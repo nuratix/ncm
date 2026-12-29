@@ -57,3 +57,44 @@ test('token wallets are separate and reserve, reconcile, and settle exactly once
     assert.equal((await token.balance(user)).available,3500n);
   } finally {await pool.end();}
 });
+
+test('streamed token settlement holds credits until final usage and ignores replay', {
+  skip: !process.env.TEST_DATABASE_URL,
+}, async () => {
+  const pool = new pg.Pool({connectionString: process.env.TEST_DATABASE_URL});
+  try {
+    await pool.query(await readFile(new URL('../schema.sql', import.meta.url), 'utf8'));
+    const token = new TokenCredits(pool, options);
+    for (const [finalUsage, charge] of [
+      [{inputTokens: 731, outputTokens: 42}, 815n],
+      [{inputTokens: 0, outputTokens: 0}, 0n],
+    ]) {
+      const user = randomUUID();
+      const id = randomUUID();
+      const partial = {id, delta: 'partial text'};
+      const final = {id, usage: finalUsage};
+      const consume = frame => frame.usage === undefined
+        ? token.track(user, 'stream', frame.id)
+        : token.complete(user, 'stream', frame.id, frame.usage);
+
+      await token.grant(user, user, 5000n);
+      assert.equal((await token.begin(user, 'stream')).accepted, true);
+      await consume(partial);
+      const pending = await token.getRequest(user, 'stream');
+      assert.equal(pending.status, 'pending');
+      assert.equal(pending.upstreamId, id);
+      assert.equal(pending.charge, null);
+      assert.deepEqual(await token.balance(user), {balance: 5000n, reserved: 3000n, available: 2000n});
+
+      const settled = await consume(final);
+      assert.equal(settled.status, 'settled');
+      assert.equal(settled.charge, charge);
+      const expected = {balance: 5000n - charge, reserved: 0n, available: 5000n - charge};
+      assert.deepEqual(await token.balance(user), expected);
+      assert.deepEqual(await consume(final), settled);
+      assert.deepEqual(await token.balance(user), expected);
+    }
+  } finally {
+    await pool.end();
+  }
+});
